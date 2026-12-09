@@ -2,7 +2,7 @@
 name = "base-benchmark-load"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.87"
+rust-version = "1.88"
 license = "MIT"
 description = "HTTP load generator for Base benchmarks"
 repository = "https://github.com/base-rs/base-benchmark-load"
