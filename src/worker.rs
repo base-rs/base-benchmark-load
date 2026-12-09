@@ -482,11 +482,11 @@ fn send<P: Poller>(
     settings: &Settings,
     statistics: &mut WorkerStatistics,
 ) {
-    if connection.dispatch(now, due, settings, statistics) > 0 {
-        if let Err(kind) = connection.flush(statistics) {
-            deregister(connection, poller);
-            connection.fail(kind, now, settings, statistics);
-        }
+    if connection.dispatch(now, due, settings, statistics) > 0
+        && let Err(kind) = connection.flush(statistics)
+    {
+        deregister(connection, poller);
+        connection.fail(kind, now, settings, statistics);
     }
 }
 
