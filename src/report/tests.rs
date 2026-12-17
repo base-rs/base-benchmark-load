@@ -95,7 +95,13 @@ fn spreads() {
     assert_eq!(Spread::of(&[]), None);
     let even = Spread::of(&[4.0, 1.0, 3.0, 0.0]).unwrap();
     assert_eq!(
-        (even.min, even.median, even.max, even.mean, even.zero),
+        (
+            even.minimum,
+            even.median,
+            even.maximum,
+            even.mean,
+            even.zero
+        ),
         (0.0, 2.0, 4.0, 2.0, 1)
     );
     assert!((even.jain - 64.0 / (4.0 * 26.0)).abs() < 1e-12);
@@ -370,8 +376,8 @@ fn closed_loop_records_and_details() {
     let mut report = report(Mode::Closed, |index, statistics, connection| {
         if index == 0 {
             // Answered at 12 ms, then left without a response until the run's end, 3 ms of it in the window.
-            connection.span_max = 5 * MS;
-            connection.span_window_max = 3 * MS;
+            connection.span_maximum = 5 * MS;
+            connection.span_window_maximum = 3 * MS;
             complete(&timing, statistics, connection, 0, 12 * MS);
             statistics.fail(
                 &timing,
@@ -462,8 +468,8 @@ fn closed_loop_records_and_details() {
             unanswered: 3,
             long_span: 1,
             drain_only: 0,
-            span_max: 5 * MS,
-            wait_max: 12 * MS - 100,
+            span_maximum: 5 * MS,
+            wait_maximum: 12 * MS - 100,
             wait_unanswered: false,
         }
     );
@@ -847,8 +853,8 @@ fn starved_connections_are_the_servers_doing() {
             unanswered: 1,
             long_span: 0,
             drain_only: 0,
-            span_max: 0,
-            wait_max: 5 * MS,
+            span_maximum: 0,
+            wait_maximum: 5 * MS,
             wait_unanswered: true,
         }
     );
@@ -906,7 +912,7 @@ fn starved_connections_are_the_servers_doing() {
     let limit = report.span_limit();
     assert_eq!(limit, 2_500_000);
     let counters = &mut report.workers[1].connections[0];
-    (counters.span_max, counters.span_window_max) = (limit + 1, limit + 1);
+    (counters.span_maximum, counters.span_window_maximum) = (limit + 1, limit + 1);
     assert_eq!(
         report.starved().as_deref(),
         Some(
@@ -914,7 +920,7 @@ fn starved_connections_are_the_servers_doing() {
         )
     );
     let counters = &mut report.workers[1].connections[0];
-    (counters.span_max, counters.span_window_max) = (limit, limit);
+    (counters.span_maximum, counters.span_window_maximum) = (limit, limit);
     assert_eq!(report.starved(), None);
     assert!(
         report
@@ -923,7 +929,7 @@ fn starved_connections_are_the_servers_doing() {
     );
     // A span longer than the limit only with the drain is reported, but in the window it was within the limit, if only just, so it does not fail the run.
     let counters = &mut report.workers[0].connections[0];
-    (counters.span_max, counters.span_window_max) = (4 * MS, limit);
+    (counters.span_maximum, counters.span_window_maximum) = (4 * MS, limit);
     let starvation = report.starvation();
     assert_eq!(
         (
@@ -954,7 +960,7 @@ fn starved_connections_are_the_servers_doing() {
     // With a connection unanswered, one with a long span in the window, and one starved only in the drain, every count differs, and only the drain's starvation spares the run.
     report.workers[1].connections[0].invalid = 0;
     let counters = &mut report.workers[0].connections[1];
-    (counters.span_max, counters.span_window_max) = (3 * MS, 3 * MS);
+    (counters.span_maximum, counters.span_window_maximum) = (3 * MS, 3 * MS);
     let starvation = report.starvation();
     assert_eq!(
         starvation,
@@ -964,8 +970,8 @@ fn starved_connections_are_the_servers_doing() {
             unanswered: 1,
             long_span: 2,
             drain_only: 1,
-            span_max: 4 * MS,
-            wait_max: 5 * MS,
+            span_maximum: 4 * MS,
+            wait_maximum: 5 * MS,
             wait_unanswered: true,
         }
     );

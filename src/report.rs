@@ -36,9 +36,9 @@ pub fn digest(bytes: &[u8]) -> String {
 /// The spread of a value across connections or workers.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Spread {
-    pub min: f64,
+    pub minimum: f64,
     pub median: f64,
-    pub max: f64,
+    pub maximum: f64,
     pub mean: f64,
     /// The standard deviation divided by the mean, or zero when the mean is zero.
     pub coefficient_of_variation: f64,
@@ -67,9 +67,9 @@ impl Spread {
             sorted[middle]
         };
         Some(Self {
-            min: sorted[0],
+            minimum: sorted[0],
             median,
-            max: sorted[sorted.len() - 1],
+            maximum: sorted[sorted.len() - 1],
             mean,
             coefficient_of_variation: if mean > 0.0 {
                 variance.sqrt() / mean
@@ -87,9 +87,9 @@ impl Spread {
 
     fn to_json(self) -> Value {
         json!({
-            "min": self.min,
+            "min": self.minimum,
             "median": self.median,
-            "max": self.max,
+            "max": self.maximum,
             "mean": self.mean,
             "coefficient_of_variation": self.coefficient_of_variation,
             "jain": self.jain,
@@ -114,9 +114,9 @@ pub struct Starvation {
     /// The starved connections that the server answered in the window and whose starved spans were longer than the limit only with the drain: in the window, each was within the limit, so `--fail-on starved` ignores them, though a span may have been close to the limit at the window's end.
     pub drain_only: usize,
     /// The longest starved span of any connection.
-    pub span_max: u64,
+    pub span_maximum: u64,
     /// The longest any request outstanding in the window waited for its response.
-    pub wait_max: u64,
+    pub wait_maximum: u64,
     /// Whether that request ended without a response, so that its wait is a lower bound.
     pub wait_unanswered: bool,
 }
@@ -280,7 +280,7 @@ impl Report {
     }
 
     /// The most any worker was late in reaching a request planned in the window, if any was.
-    fn schedule_lag_max(&self) -> Option<u64> {
+    fn schedule_lag_maximum(&self) -> Option<u64> {
         self.total.distributions.schedule_lag.max()
     }
 
@@ -357,7 +357,7 @@ impl Report {
             String::new()
         };
         let late = self
-            .schedule_lag_max()
+            .schedule_lag_maximum()
             .filter(|lag| *lag > self.schedule_lag_limit);
         let distrust = if !self.saturation().is_empty() {
             "the client was saturated".to_owned()
@@ -390,11 +390,11 @@ impl Report {
         };
         let unanswered = expected && counters.valid + counters.invalid == 0;
         let limit = self.span_limit();
-        let long_span = counters.span_max > limit;
+        let long_span = counters.span_maximum > limit;
         Judgement {
             unanswered,
             long_span,
-            drain_only: long_span && !unanswered && counters.span_window_max <= limit,
+            drain_only: long_span && !unanswered && counters.span_window_maximum <= limit,
         }
     }
 
@@ -408,11 +408,11 @@ impl Report {
             starvation.unanswered += usize::from(judgement.unanswered);
             starvation.long_span += usize::from(judgement.long_span);
             starvation.drain_only += usize::from(judgement.drain_only);
-            starvation.span_max = starvation.span_max.max(counters.span_max);
-            if counters.wait_max > starvation.wait_max {
-                starvation.wait_max = counters.wait_max;
+            starvation.span_maximum = starvation.span_maximum.max(counters.span_maximum);
+            if counters.wait_maximum > starvation.wait_maximum {
+                starvation.wait_maximum = counters.wait_maximum;
                 starvation.wait_unanswered = counters.wait_unanswered;
-            } else if counters.wait_max == starvation.wait_max {
+            } else if counters.wait_maximum == starvation.wait_maximum {
                 starvation.wait_unanswered |= counters.wait_unanswered;
             }
         }
@@ -424,10 +424,10 @@ impl Report {
         if starvation.wait_unanswered {
             format!(
                 "at least {}, and its request was never answered",
-                micros(starvation.wait_max)
+                micros(starvation.wait_maximum)
             )
         } else {
-            micros(starvation.wait_max)
+            micros(starvation.wait_maximum)
         }
     }
 
@@ -435,7 +435,7 @@ impl Report {
     fn longest(starvation: &Starvation) -> String {
         format!(
             "the longest the server left a connection without a response was {}, and the longest wait for a response was {}",
-            micros(starvation.span_max),
+            micros(starvation.span_maximum),
             Self::longest_wait(starvation)
         )
     }
@@ -683,8 +683,8 @@ impl Report {
         );
         // The longest starved span and wait run on into the drain, past the measured window.
         for (name, value) in [
-            ("starved_span_max", starvation.span_max),
-            ("response_wait_max", starvation.wait_max),
+            ("starved_span_max", starvation.span_maximum),
+            ("response_wait_max", starvation.wait_maximum),
         ] {
             sample.push(
                 Metric::quantile(name, Unit::Nanoseconds, 1.0, value as f64)
@@ -700,12 +700,12 @@ impl Report {
         sample.push(Metric::mean(
             "connection_completions_min",
             Unit::Count,
-            completions.min,
+            completions.minimum,
         ));
         sample.push(Metric::mean(
             "connection_completions_max",
             Unit::Count,
-            completions.max,
+            completions.maximum,
         ));
         Ok(ProcessRecord::new(WORKLOAD, self.parameters.clone())
             .with_signature(self.signature.clone())
@@ -849,8 +849,8 @@ impl Report {
                 "drain_only": starvation.drain_only,
                 "limit": self.starved_limit,
                 "span_limit_ns": self.span_limit(),
-                "span_max_ns": starvation.span_max,
-                "wait_max_ns": starvation.wait_max,
+                "span_max_ns": starvation.span_maximum,
+                "wait_max_ns": starvation.wait_maximum,
                 "wait_max_unanswered": starvation.wait_unanswered,
                 "reason": self.starved(),
             },
@@ -875,14 +875,14 @@ impl Report {
                         "invalid": counters.invalid,
                         "errors": counters.errors,
                         "mean_latency_ns": (counters.valid > 0).then(|| counters.latency_sum as f64 / counters.valid as f64),
-                        "max_latency_ns": counters.latency_max,
+                        "max_latency_ns": counters.latency_maximum,
                         "bytes_read": counters.bytes_read,
                         "planned": (self.mode == Mode::Rate).then_some(counters.planned),
                         "starved": judgement.starved(),
                         "drain_only": judgement.drain_only,
-                        "span_max_ns": counters.span_max,
-                        "span_window_max_ns": counters.span_window_max,
-                        "wait_max_ns": counters.wait_max,
+                        "span_max_ns": counters.span_maximum,
+                        "span_window_max_ns": counters.span_window_maximum,
+                        "wait_max_ns": counters.wait_maximum,
                         "wait_max_unanswered": counters.wait_unanswered,
                     })
                 })

@@ -796,8 +796,8 @@ fn a_finished_worker_ends_its_slots_starved_spans() {
     assert_eq!(
         (
             counters.span_since,
-            counters.span_max,
-            counters.span_window_max
+            counters.span_maximum,
+            counters.span_window_maximum
         ),
         (None, 8 * MS, 8 * MS)
     );

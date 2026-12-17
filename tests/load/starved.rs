@@ -99,7 +99,7 @@ fn a_closed_loop_reports_the_connections_the_server_starves() {
         "{summary}"
     );
     assert!(starvation.starved >= 2, "{summary}");
-    assert!(starvation.wait_max > DRAIN_NS);
+    assert!(starvation.wait_maximum > DRAIN_NS);
     assert!(starvation.wait_unanswered);
     // Each starved connection's one request in flight timed out at the drain deadline, after the window; the served connections' requests in flight at its end are drained too.
     let drain = report.statistics().period(Period::Drain);
@@ -353,7 +353,7 @@ fn assert_starved_after_a_point(report: &Report) {
     assert!(starvation.starved >= 2, "{summary}");
     assert!(starvation.long_span >= 2, "{summary}");
     assert!(starvation.in_window() >= 2, "{summary}");
-    assert!(starvation.span_max > PARTIAL_LIMIT_NS, "{summary}");
+    assert!(starvation.span_maximum > PARTIAL_LIMIT_NS, "{summary}");
     let record = record(report);
     assert!(metric(&record, "connections_starved") >= 2.0);
     assert!(metric(&record, "starved_span_max") > PARTIAL_LIMIT_NS as f64);
@@ -487,7 +487,7 @@ fn starvation_only_in_the_drain_is_reported_but_spares_the_run() {
         "{summary}"
     );
     // The held request's span runs from its connection's last response, in the window, to the drain deadline.
-    assert!(starvation.span_max > RELAY_DRAIN_NS, "{summary}");
+    assert!(starvation.span_maximum > RELAY_DRAIN_NS, "{summary}");
     // The held request is never answered, and the drain deadline timed it out.
     let drain = report.statistics().period(Period::Drain);
     assert!(drain.errors[ErrorKind::Timeout as usize] >= 1, "{summary}");
