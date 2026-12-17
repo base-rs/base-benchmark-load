@@ -117,9 +117,9 @@ dependencies = [
 
 [[package]]
 name = "bake-releases"
-version = "0.3.12"
+version = "0.3.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d77ed3e945747af8af100ffb7e65ba985b912dfa5f110347d70392634a5a90f7"
+checksum = "8fb226f80a00b717e63f43c27a66e3fc4880d28707db2dc00bbe7c6805461ed2"
 dependencies = [
  "bake",
  "base-markdown",
@@ -197,9 +197,9 @@ dependencies = [
 
 [[package]]
 name = "base-project"
-version = "0.1.16"
+version = "0.1.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "829375f3917d393172f9617876f28e7eed70907b2a72ab8744e2b5699b572a69"
+checksum = "5242b13735f8c15b15130ac70e5e8b797e68ddcd5f456f3d479de6bbd684d8cb"
 dependencies = [
  "bake",
  "bake-agent-context",
@@ -211,6 +211,8 @@ dependencies = [
  "bake-test",
  "base-design",
  "base-security",
+ "ra-ap-rustc_lexer",
+ "toml_edit",
 ]
 
 [[package]]
