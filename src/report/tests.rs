@@ -95,7 +95,13 @@ fn spreads() {
     assert_eq!(Spread::of(&[]), None);
     let even = Spread::of(&[4.0, 1.0, 3.0, 0.0]).unwrap();
     assert_eq!(
-        (even.min, even.median, even.max, even.mean, even.zero),
+        (
+            even.minimum,
+            even.median,
+            even.maximum,
+            even.mean,
+            even.zero
+        ),
         (0.0, 2.0, 4.0, 2.0, 1)
     );
     assert!((even.jain - 64.0 / (4.0 * 26.0)).abs() < 1e-12);
@@ -173,7 +179,7 @@ fn open_loop_records() {
         Measurement::Total { value: 1 }
     );
     assert_eq!(
-        value(&record, "schedule_lag_max"),
+        value(&record, "schedule_lag_maximum"),
         Measurement::Quantile {
             quantile: 1.0,
             value: 20.0
@@ -195,8 +201,8 @@ fn open_loop_records() {
         "completed_in_window",
         "sent_in_window",
         "client_saturated",
-        "worker_busy_time_max",
-        "connection_completions_min",
+        "worker_busy_time_maximum",
+        "connection_completions_minimum",
         "drain_time",
         "dispatch_lag_p99",
         "dispatch_lag_mean",
@@ -222,17 +228,21 @@ fn open_loop_records() {
         "latency_p99",
         "latency_mean",
         "round_trip_p99",
-        "send_delay_max",
+        "send_delay_maximum",
         "connections_starved",
         "connections_starved_fraction",
-        "starved_span_max",
-        "response_wait_max",
+        "starved_span_maximum",
+        "response_wait_maximum",
     ] {
         assert_eq!(direction(name), Direction::LowerIsBetter, "{name}");
     }
     // The longest starved span and wait run on into the drain, so they are attached to the window rather than of it; every other metric of the run's own is of the window, but the controller's interval and the failed connection attempts of the whole run.
     let phase = |name: &str| record.samples[0].metric(name).unwrap().phase;
-    for name in ["starved_span_max", "response_wait_max", "drain_time"] {
+    for name in [
+        "starved_span_maximum",
+        "response_wait_maximum",
+        "drain_time",
+    ] {
         assert_eq!(phase(name), Phase::Attached, "{name}");
     }
     for name in ["connections_starved", "connections_starved_fraction"] {
@@ -244,21 +254,21 @@ fn open_loop_records() {
         Measurement::Mean { value: 0.0 }
     );
     assert_eq!(
-        value(&record, "starved_span_max"),
+        value(&record, "starved_span_maximum"),
         Measurement::Quantile {
             quantile: 1.0,
             value: 0.0
         }
     );
     assert_eq!(
-        value(&record, "response_wait_max"),
+        value(&record, "response_wait_maximum"),
         Measurement::Quantile {
             quantile: 1.0,
             value: 2000.0
         }
     );
     assert_eq!(
-        value(&record, "latency_max"),
+        value(&record, "latency_maximum"),
         Measurement::Quantile {
             quantile: 1.0,
             value: 2000.0
@@ -284,17 +294,17 @@ fn open_loop_records() {
         Measurement::Mean { value: 0.0 }
     );
     assert_eq!(
-        value(&record, "worker_busy_time_max"),
+        value(&record, "worker_busy_time_maximum"),
         Measurement::Mean {
             value: 2.0 * MS as f64
         }
     );
     assert_eq!(
-        value(&record, "connection_completions_min"),
+        value(&record, "connection_completions_minimum"),
         Measurement::Mean { value: 0.0 }
     );
     assert_eq!(
-        value(&record, "connection_completions_max"),
+        value(&record, "connection_completions_maximum"),
         Measurement::Mean { value: 5.0 }
     );
     assert!(record.samples[0].metric("service_time_p50").is_none());
@@ -331,9 +341,9 @@ fn open_loop_records() {
             "drain_only": 0,
             "limit": 0.25,
             "span_limit_ns": 2_500_000,
-            "span_max_ns": 0,
-            "wait_max_ns": 2000,
-            "wait_max_unanswered": false,
+            "span_maximum_ns": 0,
+            "wait_maximum_ns": 2000,
+            "wait_maximum_unanswered": false,
             "reason": null,
         })
     );
@@ -342,7 +352,7 @@ fn open_loop_records() {
     assert_eq!(extension["intervals"][1]["offset_ns"], 5 * MS);
     assert_eq!(extension["fairness"]["connection_completions"]["zero"], 2);
     assert_eq!(
-        extension["fairness"]["connection_mean_latency_ns"]["min"],
+        extension["fairness"]["connection_mean_latency_ns"]["minimum"],
         1000.0
     );
     assert!(extension.get("connection_details").is_none());
@@ -370,8 +380,8 @@ fn closed_loop_records_and_details() {
     let mut report = report(Mode::Closed, |index, statistics, connection| {
         if index == 0 {
             // Answered at 12 ms, then left without a response until the run's end, 3 ms of it in the window.
-            connection.span_max = 5 * MS;
-            connection.span_window_max = 3 * MS;
+            connection.span_maximum = 5 * MS;
+            connection.span_window_maximum = 3 * MS;
             complete(&timing, statistics, connection, 0, 12 * MS);
             statistics.fail(
                 &timing,
@@ -414,7 +424,7 @@ fn closed_loop_records_and_details() {
     assert_eq!(saturation["schedule_lag_limit_ns"], Value::Null);
     assert_eq!(record.extensions[EXTENSION]["shortfall"], Value::Null);
     assert_eq!(
-        value(&record, "service_time_max"),
+        value(&record, "service_time_maximum"),
         Measurement::Quantile {
             quantile: 1.0,
             value: (12 * MS - 100) as f64
@@ -442,14 +452,14 @@ fn closed_loop_records_and_details() {
         (
             &details[0]["starved"],
             &details[0]["drain_only"],
-            &details[0]["wait_max_ns"]
+            &details[0]["wait_maximum_ns"]
         ),
         (&json!(true), &json!(false), &json!(12 * MS - 100))
     );
     assert_eq!(
         (
-            &details[0]["span_max_ns"],
-            &details[0]["span_window_max_ns"]
+            &details[0]["span_maximum_ns"],
+            &details[0]["span_window_maximum_ns"]
         ),
         (&json!(5 * MS), &json!(3 * MS))
     );
@@ -462,8 +472,8 @@ fn closed_loop_records_and_details() {
             unanswered: 3,
             long_span: 1,
             drain_only: 0,
-            span_max: 5 * MS,
-            wait_max: 12 * MS - 100,
+            span_maximum: 5 * MS,
+            wait_maximum: 12 * MS - 100,
             wait_unanswered: false,
         }
     );
@@ -847,8 +857,8 @@ fn starved_connections_are_the_servers_doing() {
             unanswered: 1,
             long_span: 0,
             drain_only: 0,
-            span_max: 0,
-            wait_max: 5 * MS,
+            span_maximum: 0,
+            wait_maximum: 5 * MS,
             wait_unanswered: true,
         }
     );
@@ -882,7 +892,7 @@ fn starved_connections_are_the_servers_doing() {
         Measurement::Mean { value: 0.25 }
     );
     assert_eq!(
-        value(&record, "response_wait_max"),
+        value(&record, "response_wait_maximum"),
         Measurement::Quantile {
             quantile: 1.0,
             value: (5 * MS) as f64
@@ -895,7 +905,7 @@ fn starved_connections_are_the_servers_doing() {
         (&details[2]["starved"], &details[2]["planned"]),
         (&json!(true), &json!(5))
     );
-    assert_eq!(details[2]["wait_max_unanswered"], true);
+    assert_eq!(details[2]["wait_maximum_unanswered"], true);
     // A connection with nothing planned in the window cannot go unanswered in it.
     assert_eq!(details[3]["starved"], false);
     // An invalid response is an answer, though not a success.
@@ -906,7 +916,7 @@ fn starved_connections_are_the_servers_doing() {
     let limit = report.span_limit();
     assert_eq!(limit, 2_500_000);
     let counters = &mut report.workers[1].connections[0];
-    (counters.span_max, counters.span_window_max) = (limit + 1, limit + 1);
+    (counters.span_maximum, counters.span_window_maximum) = (limit + 1, limit + 1);
     assert_eq!(
         report.starved().as_deref(),
         Some(
@@ -914,7 +924,7 @@ fn starved_connections_are_the_servers_doing() {
         )
     );
     let counters = &mut report.workers[1].connections[0];
-    (counters.span_max, counters.span_window_max) = (limit, limit);
+    (counters.span_maximum, counters.span_window_maximum) = (limit, limit);
     assert_eq!(report.starved(), None);
     assert!(
         report
@@ -923,7 +933,7 @@ fn starved_connections_are_the_servers_doing() {
     );
     // A span longer than the limit only with the drain is reported, but in the window it was within the limit, if only just, so it does not fail the run.
     let counters = &mut report.workers[0].connections[0];
-    (counters.span_max, counters.span_window_max) = (4 * MS, limit);
+    (counters.span_maximum, counters.span_window_maximum) = (4 * MS, limit);
     let starvation = report.starvation();
     assert_eq!(
         (
@@ -954,7 +964,7 @@ fn starved_connections_are_the_servers_doing() {
     // With a connection unanswered, one with a long span in the window, and one starved only in the drain, every count differs, and only the drain's starvation spares the run.
     report.workers[1].connections[0].invalid = 0;
     let counters = &mut report.workers[0].connections[1];
-    (counters.span_max, counters.span_window_max) = (3 * MS, 3 * MS);
+    (counters.span_maximum, counters.span_window_maximum) = (3 * MS, 3 * MS);
     let starvation = report.starvation();
     assert_eq!(
         starvation,
@@ -964,8 +974,8 @@ fn starved_connections_are_the_servers_doing() {
             unanswered: 1,
             long_span: 2,
             drain_only: 1,
-            span_max: 4 * MS,
-            wait_max: 5 * MS,
+            span_maximum: 4 * MS,
+            wait_maximum: 5 * MS,
             wait_unanswered: true,
         }
     );
@@ -976,7 +986,7 @@ fn starved_connections_are_the_servers_doing() {
         Measurement::Mean { value: 3.0 }
     );
     assert_eq!(
-        value(&record, "starved_span_max"),
+        value(&record, "starved_span_maximum"),
         Measurement::Quantile {
             quantile: 1.0,
             value: (4 * MS) as f64
@@ -989,7 +999,7 @@ fn starved_connections_are_the_servers_doing() {
             &extension["starvation"]["unanswered"],
             &extension["starvation"]["long_span"],
             &extension["starvation"]["drain_only"],
-            &extension["starvation"]["span_max_ns"],
+            &extension["starvation"]["span_maximum_ns"],
         ),
         (&json!(3), &json!(1), &json!(2), &json!(1), &json!(4 * MS))
     );

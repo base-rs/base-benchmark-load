@@ -59,10 +59,12 @@ fn every_planned_request_is_validated_exactly_once() {
             "{name}"
         );
         assert!(metric(&record, &format!("{name}_p50")) <= metric(&record, &format!("{name}_p99")));
-        assert!(metric(&record, &format!("{name}_p99")) <= metric(&record, &format!("{name}_max")));
+        assert!(
+            metric(&record, &format!("{name}_p99")) <= metric(&record, &format!("{name}_maximum"))
+        );
     }
     // Latency includes the send delay, so it is never below the round trip.
-    assert!(metric(&record, "latency_max") >= metric(&record, "round_trip_max"));
+    assert!(metric(&record, "latency_maximum") >= metric(&record, "round_trip_maximum"));
     let workers = extension(&record)["workers"].as_array().unwrap();
     assert_eq!(workers.len(), 2);
     let intervals = extension(&record)["intervals"].as_array().unwrap();
@@ -70,7 +72,7 @@ fn every_planned_request_is_validated_exactly_once() {
     assert_eq!(intervals[0]["latency_count"], 1000);
     let fairness = &extension(&record)["fairness"]["connection_completions"];
     assert_eq!(
-        (fairness["min"].as_f64(), fairness["max"].as_f64()),
+        (fairness["minimum"].as_f64(), fairness["maximum"].as_f64()),
         (Some(250.0), Some(250.0))
     );
     assert_eq!(fairness["jain"].as_f64(), Some(1.0));
@@ -116,13 +118,13 @@ fn a_server_stall_stays_visible_in_open_loop_latency() {
     let record = record(&report);
     assert_eq!(count(&record, "responses_valid"), 1000);
     assert_eq!(count(&record, "errors"), 0);
-    assert!(metric(&record, "latency_max") >= 40.0 * MS);
+    assert!(metric(&record, "latency_maximum") >= 40.0 * MS);
     // The request planned 1 ms after the stalled one could only be sent once it completed.
-    assert!(metric(&record, "send_delay_max") >= 39.0 * MS);
+    assert!(metric(&record, "send_delay_maximum") >= 39.0 * MS);
     // Request k, planned k ms after the stalled one, waits at least 40 - k ms. The 99th percentile of 1,000 is the eleventh largest, so it is at least 30 ms.
     assert!(metric(&record, "latency_p99") >= 30.0 * MS);
     let intervals = extension(&record)["intervals"].as_array().unwrap();
-    assert!(intervals[0]["latency_max_ns"].as_f64().unwrap() >= 40.0 * MS);
+    assert!(intervals[0]["latency_maximum_ns"].as_f64().unwrap() >= 40.0 * MS);
 }
 
 /// A run whose window ends with requests it planned in it still unsent did not offer its rate in the window. Here the server stalls the response to the request planned 150 ms into a 200 ms window for 100 ms, so the 49 requests planned after it on the one connection can only be sent after the window, however fast the client is. Those the worker reached in the window, as it does when it keeps its schedule, its connection held back, which does not saturate the client; any it reached only after the window, it held back itself. The two parts always add up to the shortfall.
@@ -204,10 +206,10 @@ fn a_pipelined_stall_is_retained() {
     .unwrap();
     let record = record(&report);
     assert_eq!(count(&record, "responses_valid"), 1000);
-    assert!(metric(&record, "latency_max") >= 40.0 * MS);
+    assert!(metric(&record, "latency_maximum") >= 40.0 * MS);
     assert!(metric(&record, "latency_p99") >= 30.0 * MS);
     // The fifth request could not be sent until the first completed.
-    assert!(metric(&record, "send_delay_max") >= 36.0 * MS);
+    assert!(metric(&record, "send_delay_maximum") >= 36.0 * MS);
 }
 
 /// `validate.py`'s corruption case: the preflight's body becomes the expected body, and a later response that differs is invalid, not an error and not a success. With no success, there are no operations, and so no record.

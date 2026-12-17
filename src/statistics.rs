@@ -203,18 +203,18 @@ pub struct ConnectionCounters {
     pub invalid: u64,
     pub errors: u64,
     pub latency_sum: u128,
-    pub latency_max: u64,
+    pub latency_maximum: u64,
     pub bytes_read: u64,
     /// The connection's requests planned in the window, in the open loop; zero in the closed loop.
     pub planned: u64,
     /// The longest any of the connection's requests outstanding in the window waited for its response: from its send in the closed loop, or its planned time in the open loop, to its response, its failure, or, for a planned request never sent, the drain deadline. A request with an outcome before the window was not outstanding in it.
-    pub wait_max: u64,
+    pub wait_maximum: u64,
     /// Whether the request that waited longest ended without a response, as a failure or never sent, so that its wait is only a lower bound of the time the server would have kept it waiting.
     pub wait_unanswered: bool,
     /// The longest starved span of the connection's slot, across its failures and reconnections: a time during which it had a request outstanding or due to send, and the server sent it no response. Only the part from the window's start counts, but a span open at the window's end runs on through the drain, until a response or until the slot has nothing outstanding or due.
-    pub span_max: u64,
-    /// The longest part of a starved span that lay in the window, which is [`ConnectionCounters::span_max`] without the drain.
-    pub span_window_max: u64,
+    pub span_maximum: u64,
+    /// The longest part of a starved span that lay in the window, which is [`ConnectionCounters::span_maximum`] without the drain.
+    pub span_window_maximum: u64,
     /// When the open starved span began, if one is open: when the slot last had a response, or, if it had nothing outstanding or due then, when its next request became due, at its send in the closed loop or its planned time in the open loop.
     pub(crate) span_since: Option<u64>,
 }
@@ -239,9 +239,9 @@ impl ConnectionCounters {
             return;
         };
         let from = since.max(timing.window_start);
-        self.span_max = self.span_max.max(now.saturating_sub(from));
-        self.span_window_max = self
-            .span_window_max
+        self.span_maximum = self.span_maximum.max(now.saturating_sub(from));
+        self.span_window_maximum = self
+            .span_window_maximum
             .max(now.min(timing.window_end).saturating_sub(from));
     }
 
@@ -251,10 +251,10 @@ impl ConnectionCounters {
             return;
         }
         let wait = now.saturating_sub(since);
-        if wait > self.wait_max {
-            self.wait_max = wait;
+        if wait > self.wait_maximum {
+            self.wait_maximum = wait;
             self.wait_unanswered = !answered;
-        } else if wait == self.wait_max {
+        } else if wait == self.wait_maximum {
             self.wait_unanswered |= !answered;
         }
     }
@@ -444,7 +444,7 @@ impl WorkerStatistics {
         self.intervals[interval].latency.record(latency);
         connection.valid += 1;
         connection.latency_sum += u128::from(latency);
-        connection.latency_max = connection.latency_max.max(latency);
+        connection.latency_maximum = connection.latency_maximum.max(latency);
     }
 
     /// Record that `request` failed with `kind` at `now`.

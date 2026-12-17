@@ -168,7 +168,7 @@ fn open_loop_requests_record_their_timeline_exactly() {
     assert_eq!(statistics.bytes_read, RESPONSE.len() as u64);
     assert_eq!(statistics.bytes_written, REQUEST.len() as u64);
     assert_eq!(connection.counters.valid, 1);
-    assert_eq!(connection.counters.latency_max, 1300);
+    assert_eq!(connection.counters.latency_maximum, 1300);
     assert_eq!(connection.next_ordinal, 3);
 }
 
@@ -556,15 +556,15 @@ fn abandoning_counts_unsent_requests_by_period() {
     // Ordinal 0, planned at the start, waited a second unanswered; ordinal 2, the oldest never sent, waited 2 ms less.
     assert_eq!(
         (
-            connection.counters.wait_max,
+            connection.counters.wait_maximum,
             connection.counters.wait_unanswered
         ),
         (1000 * MS, true)
     );
     // Abandoned again, with every request accounted for, nothing more waited.
-    connection.counters.wait_max = 0;
+    connection.counters.wait_maximum = 0;
     connection.abandon(START + 2000 * MS, &settings, &mut statistics);
-    assert_eq!(connection.counters.wait_max, 0);
+    assert_eq!(connection.counters.wait_maximum, 0);
     assert_eq!(statistics.finished(), 6);
     // A connection that never connected still accounts for its warmup.
     let mut connection = Connection::<Script>::new(1);
@@ -580,13 +580,13 @@ fn abandoning_counts_unsent_requests_by_period() {
     );
     assert_eq!(statistics.disconnects, 0);
     // Abandoned before the window, its requests were never outstanding in it, so none waited in it.
-    assert_eq!(connection.counters.wait_max, 0);
+    assert_eq!(connection.counters.wait_maximum, 0);
     // Abandoned at the window's end, the oldest never sent, ordinal 1, waited from its planned time.
     let mut connection = Connection::<Script>::new(1);
     connection.abandon(START + 12 * MS, &settings, &mut statistics);
     assert_eq!(
         (
-            connection.counters.wait_max,
+            connection.counters.wait_maximum,
             connection.counters.wait_unanswered
         ),
         (11 * MS, true)
@@ -696,8 +696,8 @@ fn respond(
 /// The longest starved span, and its part in the window.
 fn spans(connection: &Connection<Script>) -> (u64, u64) {
     (
-        connection.counters.span_max,
-        connection.counters.span_window_max,
+        connection.counters.span_maximum,
+        connection.counters.span_window_maximum,
     )
 }
 

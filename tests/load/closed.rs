@@ -49,7 +49,7 @@ fn every_request_has_one_outcome(depth: &str) {
     );
     // Closed loops report service time, never open-loop latency.
     assert!(record.samples[0].metric("latency_p99").is_none());
-    assert!(metric(&record, "service_time_p50") <= metric(&record, "service_time_max"));
+    assert!(metric(&record, "service_time_p50") <= metric(&record, "service_time_maximum"));
     assert_eq!(
         extension(&record)["histograms"]["service_time"]["count"],
         valid

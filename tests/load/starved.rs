@@ -47,10 +47,10 @@ fn assert_starved(unanswered: &[Value]) {
             "{connection}"
         );
         assert!(
-            connection["wait_max_ns"].as_u64().unwrap() > DRAIN_NS,
+            connection["wait_maximum_ns"].as_u64().unwrap() > DRAIN_NS,
             "{connection}"
         );
-        assert_eq!(connection["wait_max_unanswered"], true, "{connection}");
+        assert_eq!(connection["wait_maximum_unanswered"], true, "{connection}");
     }
 }
 
@@ -99,7 +99,7 @@ fn a_closed_loop_reports_the_connections_the_server_starves() {
         "{summary}"
     );
     assert!(starvation.starved >= 2, "{summary}");
-    assert!(starvation.wait_max > DRAIN_NS);
+    assert!(starvation.wait_maximum > DRAIN_NS);
     assert!(starvation.wait_unanswered);
     // Each starved connection's one request in flight timed out at the drain deadline, after the window; the served connections' requests in flight at its end are drained too.
     let drain = report.statistics().period(Period::Drain);
@@ -113,12 +113,12 @@ fn a_closed_loop_reports_the_connections_the_server_starves() {
         metric(&record, "connections_starved_fraction"),
         starvation.fraction()
     );
-    assert!(metric(&record, "response_wait_max") > DRAIN_NS as f64);
+    assert!(metric(&record, "response_wait_maximum") > DRAIN_NS as f64);
     // The server starved them, so starvation ranks servers, and fewer and shorter is better.
     for name in [
         "connections_starved",
         "connections_starved_fraction",
-        "response_wait_max",
+        "response_wait_maximum",
     ] {
         assert_eq!(
             record.samples[0].metric(name).unwrap().direction,
@@ -134,7 +134,7 @@ fn a_closed_loop_reports_the_connections_the_server_starves() {
         ),
         (&Value::from(starvation.starved), &Value::from(2))
     );
-    assert_eq!(extension_starvation["wait_max_unanswered"], true);
+    assert_eq!(extension_starvation["wait_maximum_unanswered"], true);
     let (never, answered) = unanswered(&record);
     assert_eq!((never.len(), answered.len()), (2, 2));
     assert_starved(&never);
@@ -353,10 +353,10 @@ fn assert_starved_after_a_point(report: &Report) {
     assert!(starvation.starved >= 2, "{summary}");
     assert!(starvation.long_span >= 2, "{summary}");
     assert!(starvation.in_window() >= 2, "{summary}");
-    assert!(starvation.span_max > PARTIAL_LIMIT_NS, "{summary}");
+    assert!(starvation.span_maximum > PARTIAL_LIMIT_NS, "{summary}");
     let record = record(report);
     assert!(metric(&record, "connections_starved") >= 2.0);
-    assert!(metric(&record, "starved_span_max") > PARTIAL_LIMIT_NS as f64);
+    assert!(metric(&record, "starved_span_maximum") > PARTIAL_LIMIT_NS as f64);
     // The connections the server stopped answering are those it answered exactly five times: a served connection is answered until the run ends, or until a stall fails its request, and then it is starved too.
     let (starved, _) = details(&record);
     let stopped: Vec<&Value> = starved
@@ -367,11 +367,11 @@ fn assert_starved_after_a_point(report: &Report) {
     // The request after the fifth response is never answered, so it waited at least until it timed out, whether that was in the window or, after a stall, in the drain.
     for connection in stopped {
         assert!(
-            connection["wait_max_ns"].as_u64().unwrap() >= PARTIAL_TIMEOUT_NS,
+            connection["wait_maximum_ns"].as_u64().unwrap() >= PARTIAL_TIMEOUT_NS,
             "{connection}"
         );
         assert!(
-            connection["span_window_max_ns"].as_u64().unwrap() > PARTIAL_LIMIT_NS,
+            connection["span_window_maximum_ns"].as_u64().unwrap() > PARTIAL_LIMIT_NS,
             "{connection}"
         );
     }
@@ -487,7 +487,7 @@ fn starvation_only_in_the_drain_is_reported_but_spares_the_run() {
         "{summary}"
     );
     // The held request's span runs from its connection's last response, in the window, to the drain deadline.
-    assert!(starvation.span_max > RELAY_DRAIN_NS, "{summary}");
+    assert!(starvation.span_maximum > RELAY_DRAIN_NS, "{summary}");
     // The held request is never answered, and the drain deadline timed it out.
     let drain = report.statistics().period(Period::Drain);
     assert!(drain.errors[ErrorKind::Timeout as usize] >= 1, "{summary}");
@@ -522,8 +522,8 @@ fn starvation_only_in_the_drain_is_reported_but_spares_the_run() {
     assert!(
         starved
             .iter()
-            .any(|connection| connection["wait_max_unanswered"] == true
-                && connection["span_max_ns"].as_u64().unwrap() > RELAY_DRAIN_NS),
+            .any(|connection| connection["wait_maximum_unanswered"] == true
+                && connection["span_maximum_ns"].as_u64().unwrap() > RELAY_DRAIN_NS),
         "{starved:?}"
     );
 }
