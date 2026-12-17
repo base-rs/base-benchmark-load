@@ -161,8 +161,8 @@ impl Histogram {
         json!({
             "significant_digits": self.significant_digits,
             "count": self.count,
-            "min": self.min(),
-            "max": self.max(),
+            "minimum": self.min(),
+            "maximum": self.max(),
             "mean": self.mean(),
             "buckets": buckets,
         })

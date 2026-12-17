@@ -20,7 +20,7 @@ const QUANTILES: [(&str, f64); 5] = [
     ("p90", 0.9),
     ("p99", 0.99),
     ("p999", 0.999),
-    ("max", 1.0),
+    ("maximum", 1.0),
 ];
 /// The distributions of the client's own delays, diagnostics of the client rather than properties of the server.
 const CLIENT_DISTRIBUTIONS: [&str; 2] = ["dispatch_lag", "schedule_lag"];
@@ -87,9 +87,9 @@ impl Spread {
 
     fn to_json(self) -> Value {
         json!({
-            "min": self.minimum,
+            "minimum": self.minimum,
             "median": self.median,
-            "max": self.maximum,
+            "maximum": self.maximum,
             "mean": self.mean,
             "coefficient_of_variation": self.coefficient_of_variation,
             "jain": self.jain,
@@ -659,7 +659,7 @@ impl Report {
             .max()
             .expect("every run has workers");
         sample.push(Metric::mean(
-            "worker_busy_time_max",
+            "worker_busy_time_maximum",
             Unit::Nanoseconds,
             busiest as f64,
         ));
@@ -683,8 +683,8 @@ impl Report {
         );
         // The longest starved span and wait run on into the drain, past the measured window.
         for (name, value) in [
-            ("starved_span_max", starvation.span_maximum),
-            ("response_wait_max", starvation.wait_maximum),
+            ("starved_span_maximum", starvation.span_maximum),
+            ("response_wait_maximum", starvation.wait_maximum),
         ] {
             sample.push(
                 Metric::quantile(name, Unit::Nanoseconds, 1.0, value as f64)
@@ -698,12 +698,12 @@ impl Report {
             .collect();
         let completions = Spread::of(&completions).expect("every run has connections");
         sample.push(Metric::mean(
-            "connection_completions_min",
+            "connection_completions_minimum",
             Unit::Count,
             completions.minimum,
         ));
         sample.push(Metric::mean(
-            "connection_completions_max",
+            "connection_completions_maximum",
             Unit::Count,
             completions.maximum,
         ));
@@ -802,7 +802,7 @@ impl Report {
                     "latency_count": interval.latency.count(),
                     "latency_p50_ns": interval.latency.value_at_quantile(0.5),
                     "latency_p99_ns": interval.latency.value_at_quantile(0.99),
-                    "latency_max_ns": interval.latency.max(),
+                    "latency_maximum_ns": interval.latency.max(),
                 })
             })
             .collect();
@@ -849,9 +849,9 @@ impl Report {
                 "drain_only": starvation.drain_only,
                 "limit": self.starved_limit,
                 "span_limit_ns": self.span_limit(),
-                "span_max_ns": starvation.span_maximum,
-                "wait_max_ns": starvation.wait_maximum,
-                "wait_max_unanswered": starvation.wait_unanswered,
+                "span_maximum_ns": starvation.span_maximum,
+                "wait_maximum_ns": starvation.wait_maximum,
+                "wait_maximum_unanswered": starvation.wait_unanswered,
                 "reason": self.starved(),
             },
             "shortfall": (self.mode == Mode::Rate).then(|| json!({
@@ -875,15 +875,15 @@ impl Report {
                         "invalid": counters.invalid,
                         "errors": counters.errors,
                         "mean_latency_ns": (counters.valid > 0).then(|| counters.latency_sum as f64 / counters.valid as f64),
-                        "max_latency_ns": counters.latency_maximum,
+                        "latency_maximum_ns": counters.latency_maximum,
                         "bytes_read": counters.bytes_read,
                         "planned": (self.mode == Mode::Rate).then_some(counters.planned),
                         "starved": judgement.starved(),
                         "drain_only": judgement.drain_only,
-                        "span_max_ns": counters.span_maximum,
-                        "span_window_max_ns": counters.span_window_maximum,
-                        "wait_max_ns": counters.wait_maximum,
-                        "wait_max_unanswered": counters.wait_unanswered,
+                        "span_maximum_ns": counters.span_maximum,
+                        "span_window_maximum_ns": counters.span_window_maximum,
+                        "wait_maximum_ns": counters.wait_maximum,
+                        "wait_maximum_unanswered": counters.wait_unanswered,
                     })
                 })
                 .collect();

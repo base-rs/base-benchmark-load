@@ -94,7 +94,7 @@ fn empty_histograms_have_no_statistics() {
     assert_eq!(histogram.value_at_quantile(0.5), None);
     assert_eq!(
         histogram.to_json(),
-        json!({"significant_digits": 3, "count": 0, "min": null, "max": null, "mean": null, "buckets": []})
+        json!({"significant_digits": 3, "count": 0, "minimum": null, "maximum": null, "mean": null, "buckets": []})
     );
 }
 
@@ -146,8 +146,8 @@ fn json_lists_non_empty_buckets() {
         json!({
             "significant_digits": 2,
             "count": 3,
-            "min": 3,
-            "max": 1000,
+            "minimum": 3,
+            "maximum": 1000,
             "mean": 1006.0 / 3.0,
             "buckets": [[3, 2], [1000, 1]],
         })
