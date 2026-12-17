@@ -2,7 +2,12 @@
 
 ## Unreleased
 
-- Declare Rust 1.88 as the minimum supported version in `rust-version`, the version the Bake development tooling requires: with an older version, Cargo's version-aware resolver selected two `bake` versions for the private task package, which then failed to build.
+**Breaking changes**
+
+- Require Rust 1.88, raising `rust-version` from 1.87: the crate now uses let chains, and the Bake development tooling requires it. ([#13](https://github.com/base-rs/base-benchmark-load/pull/13))
+- `Starvation`'s fields `span_max` and `wait_max` are now `span_maximum` and `wait_maximum`; rename them in struct literals, patterns and field reads. ([#17](https://github.com/base-rs/base-benchmark-load/pull/17))
+- `Spread`'s fields `min` and `max` are now `minimum` and `maximum`; rename them in struct literals, patterns and field reads. ([#17](https://github.com/base-rs/base-benchmark-load/pull/17))
+- The record's output names spell out minimum and maximum, while stored results keep the old names, so map them when comparing old records with new ones: each distribution's `NAME_max` metric is now `NAME_maximum`, `worker_busy_time_max` is `worker_busy_time_maximum`, `connection_completions_min` and `_max` are `connection_completions_minimum` and `_maximum`, `starved_span_max` is `starved_span_maximum` and `response_wait_max` is `response_wait_maximum`; in the extension, `span_max_ns`, `span_window_max_ns`, `wait_max_ns` and `wait_max_unanswered` are `span_maximum_ns`, `span_window_maximum_ns`, `wait_maximum_ns` and `wait_maximum_unanswered`, the connection details' `max_latency_ns` and the intervals' `latency_max_ns` are `latency_maximum_ns`, and the fairness spreads' and histograms' `min` and `max`, as `Histogram::to_json` writes them too, are `minimum` and `maximum`. ([#17](https://github.com/base-rs/base-benchmark-load/pull/17))
 
 ## v0.1.0
 
