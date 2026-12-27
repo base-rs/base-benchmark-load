@@ -125,7 +125,7 @@ impl Histogram {
 
     /// The exact mean of the recorded values.
     pub fn mean(&self) -> Option<f64> {
-        (self.count > 0).then(|| self.sum as f64 / self.count as f64)
+        (self.count > 0).then_some(self.sum as f64 / self.count as f64)
     }
 
     /// The value at `quantile`, from 0 (the minimum) to 1 (the maximum): the highest value equivalent to the bucket holding the observation of rank `ceil(quantile × count)`, clamped to the recorded range.
