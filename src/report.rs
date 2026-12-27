@@ -276,7 +276,7 @@ impl Report {
     /// Whether `shortfall` is more than `--shortfall-limit` of the requests planned in the window, and its share of them.
     fn excessive(&self, shortfall: u64) -> Option<f64> {
         (shortfall as f64 > self.shortfall_limit * self.planned as f64)
-            .then(|| shortfall as f64 / self.planned as f64)
+            .then_some(shortfall as f64 / self.planned as f64)
     }
 
     /// The most any worker was late in reaching a request planned in the window, if any was.
@@ -874,7 +874,7 @@ impl Report {
                         "valid": counters.valid,
                         "invalid": counters.invalid,
                         "errors": counters.errors,
-                        "mean_latency_ns": (counters.valid > 0).then(|| counters.latency_sum as f64 / counters.valid as f64),
+                        "mean_latency_ns": (counters.valid > 0).then_some(counters.latency_sum as f64 / counters.valid as f64),
                         "latency_maximum_ns": counters.latency_maximum,
                         "bytes_read": counters.bytes_read,
                         "planned": (self.mode == Mode::Rate).then_some(counters.planned),
