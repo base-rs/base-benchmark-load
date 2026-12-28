@@ -25,9 +25,9 @@ checksum = "7d902e3d592a523def97af8f317b08ce16b7ab854c1985a0c671e6f15cebc236"
 
 [[package]]
 name = "bake"
-version = "0.30.0"
+version = "0.30.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6005c1dfc8b3d03b2b048591b79042f6c650753eab8f0e03847f83e059cdd7e5"
+checksum = "b4ad4161de4ed3bb8fa35872b0d0a9a74bbfcab1f0f935aeafc9373322fd7745"
 dependencies = [
  "bake-macros",
  "base-console",
@@ -84,9 +84,9 @@ dependencies = [
 
 [[package]]
 name = "bake-macros"
-version = "0.30.0"
+version = "0.30.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ec92435d58fd997559ad6748a00a248a0c039b273905f1c37345e6c18427590"
+checksum = "37f336696ca27ac4608cb467ab25c38e88aeefc016eb88342712b9978ddec330"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -129,11 +129,13 @@ dependencies = [
 
 [[package]]
 name = "bake-test"
-version = "0.3.12"
+version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d2802150f6ba9de1308c21d02333dabde8c90b84c259dc3002b9c885ec32891"
+checksum = "a9d906304fff94069d48bb6e644e1d2a2d2c7ed0b8b6fc2af638a1a7ed1314b1"
 dependencies = [
  "bake",
+ "rustc-demangle",
+ "serde",
  "serde_json",
  "toml_edit",
 ]
@@ -197,9 +199,9 @@ dependencies = [
 
 [[package]]
 name = "base-project"
-version = "0.1.19"
+version = "0.1.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5794b640186f212745f7d214d4b95aaba43a7ee667dbf294f90d04eb6e09465c"
+checksum = "732a80d96bb18a229b2b75c10cc9eeab233b9bd07203c090230f0ee253ae8088"
 dependencies = [
  "bake",
  "bake-agent-context",
@@ -684,6 +686,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustc-demangle"
+version = "0.1.28"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b74b56ffa8bb2830709a538c2cbcae9aa062db0d2a42563bfb09bdaae44020eb"
+
+[[package]]
 name = "rustix"
 version = "1.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -733,9 +741,9 @@ dependencies = [
 
 [[package]]
 name = "serde"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
 dependencies = [
  "serde_core",
  "serde_derive",
@@ -743,18 +751,18 @@ dependencies = [
 
 [[package]]
 name = "serde_core"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
 dependencies = [
  "serde_derive",
 ]
 
 [[package]]
 name = "serde_derive"
-version = "1.0.229"
+version = "1.0.230"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
 dependencies = [
  "proc-macro2",
  "quote",
